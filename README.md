@@ -138,6 +138,7 @@ Blink.ino.hex            firmware AVR para el Arduino UNO R3
 
 ## Licencia
 
-Este repositorio no incluye todavia un archivo `LICENSE`. Si quieres publicarlo
-como software libre, anade el que prefieras (por ejemplo MIT) y actualiza esta
-seccion.
+Distribuido bajo licencia **MIT**. Consulta el archivo [`LICENSE`](LICENSE) para
+el texto completo.
+
+Copyright (c) 2026 carlosenred.
