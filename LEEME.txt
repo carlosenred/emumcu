@@ -1,0 +1,248 @@
+====================================================================
+ EMULADORES: ESP32-C3 / ESP32-WROOM-32 / PIC16F84 / ARDUINO UNO R3
+====================================================================
+
+COMPILAR Y VERIFICAR (un clic)
+  todo.bat       -> compila esp32.exe, esp32w.exe, pic16.exe y r3v1.exe,
+                    ejecuta los 4 tests y verifica ISA RV32C
+  build.bat      -> solo compila esp32.exe (C3) y copia SDL3.dll
+  build_esp32w.bat -> solo compila esp32w.exe (WROOM-32 / Xtensa LX6)
+  test.bat       -> pruebas C3 (ELF, BIN+ELF, BIN suelto, ELF renombrado, perifericos)
+  test_esp32w.bat -> pruebas headless del nucleo Xtensa LX6
+  verify_isa.bat -> comprueba los inmediatos RV32C contra Capstone (pip install capstone)
+
+CMake (opcional, si tienes CMake instalado):
+  cmake -S . -B build -DSDL3_ROOT="C:/SDL3-devel-3.4.20-mingw/SDL3-3.4.20/x86_64-w64-mingw32"
+  cmake --build build
+  ctest --test-dir build
+
+USO RAPIDO
+  ESP32-C3      -> esp32.exe   (GPIO8; .bin/.elf RV32IMC)
+  ESP-WROOM-32  -> esp32w.exe  (selector de .elf/.bin; Blink_copy incluido; GPIO2; Xtensa LX6)
+  PIC16F84      -> pic16.exe   (.HEX PIC16: led.hex, leds.hex, ports.hex)
+  Arduino R3    -> r3v1.exe    (.HEX AVR: Blink.ino.hex)
+  No mezclar HEX: los HEX de PIC NO sirven para R3 y viceversa.
+
+ESP32-C3: doble clic en esp32.exe y pulsar "CARGAR .BIN/.ELF".
+  - .elf: usa sus simbolos (setup/loop/pinMode/digitalWrite/delay/delayMicroseconds).
+  - .bin: busca el .elf que coincida en la misma carpeta, aunque esté renombrado;
+          si no hay ninguno, detecta setup/loop desde el codigo.
+  - Para probar el bin suelto, test.bat crea una copia sin .elf en %TEMP%.
+
+TECLAS
+  ESPACIO  Run/Pause      S   Step (paso simple)
+  R        Reset (recarga el archivo y vuelve a ejecutar)
+  T        Velocidad x0.25 / x0.5 / x1 / x2 / x4
+  B        Breakpoint en el PC actual (B otra vez lo quita)
+  [  ]     Mover PC 2 bytes (RV32C)
+  Wi-Fi/BLE: NO hay teclas; los activa el firmware automaticamente.
+
+PERIFERICOS EMULADOS (MMIO)
+  0x60004004..0x60004028  GPIO OUT / ENABLE (W1TS, W1TC)
+  0x60008000 / 0x60008004  Wi-Fi / BLE (SOLO los activa el firmware:
+                           simbolos WiFi/BLE del .elf o cadenas del .bin;
+                           si el sketch no los usa permanecen OFF)
+  0x60000004              UART0 TX FIFO -> texto en "UART:" del panel
+  0x6001F000              TIMG0 config (bit0 enable, bit3 irq enable)
+  0x6001F010 / 0x6001F014  TIMG0 alarm lo/hi (comparacion de un disparo)
+  0x6001F0F8              Direccion de la ISR del timer (registro propio)
+
+LIMITACIONES
+  - Con .elf (o .bin junto a su .elf) funciona para sketches Arduino en general:
+    se saltan los hooks por simbolos. Sin .elf solo hay deteccion heuristica
+    y no se garantiza cualquier sketch.
+  - No se emulan Wi-Fi/BLE reales ni el bootloader completo de ESP-IDF:
+    se salta directamente a setup/loop mediante simbolos o deteccion.
+  - ecall no implementado; CSR basics (cycle/time) y fence tratados como nop.
+  - Los hooks de delay/millis se basan en cyclesPerMs (240 por defecto).
+
+ARCHIVOS DEL NUCLEO
+  sim.h         -> ESP32C3Sim completo, sin SDL (tests compilan sin ventana)
+  esp32.cpp     -> GUI SDL3 (usa sim.h)
+  test_sim.cpp  -> pruebas headless C3
+  esp32w_core.h -> ESP32WSim / Xtensa LX6, sin SDL
+  esp32w.cpp    -> GUI SDL3 de 38 pines (usa esp32w_core.h)
+  test_esp32w.cpp -> pruebas headless WROOM-32
+
+===================================================================
+  PIC16F84A EMULADOR (pic16.cpp / pic16.exe)
+===================================================================
+
+COMPILAR Y PROBAR
+  build_pic16.bat   -> compila pic16.exe y copia SDL3.dll
+  test_pic16.bat    -> pruebas headless del nucleo PIC16F84
+  todo.bat          -> compila y prueba ESP32 + PIC16 + Arduino R3 y verifica ISA
+
+USO
+  Doble clic en pic16.exe, pulsa [O] o arrastra un .HEX de PIC16F84A.
+  HEX incluidos que si funcionan: led.hex, leds.hex, ports.hex.
+  Blink.ino.hex NO es PIC: es un HEX de AVR (Arduino ATmega). El emulador
+  lo rechaza con un aviso; usalo con un emulador AVR, no con pic16.exe.
+
+TECLAS PIC16
+  ESPACIO  Run/Pause     S   Step
+  R        Reset (conserva FLASH y EEPROM, vuelve a PC=0; mantiene Run/Pausa)
+  O        Abrir .HEX    E   Exportar EEPROM (.bin o .hex)
+  B        Breakpoint en el PC actual
+  ARRIBA/ABAJO o +/-     Cambia Fosc (afecta WDT y TMR0)
+  Doble clic sobre W/TMR0/RAM/EEPROM edita el byte en hexadecimal
+  Clic sobre un pin      Conmuta su entrada externa
+
+CORRECCIONES VERIFICADAS EN EL NUCLEO PIC16
+  - FLASH borrada = 0x3FFF (antes quedaba 0xFFFF por un memset de bytes).
+  - ANDLW / XORLW / SUBLW decodificados correctamente (antes estaban corridos).
+  - CLRW ya no borra un GPR; NOP variantes no tocaban W.
+  - PCL usa PCLATH<1:0> correcto; TO/PD de STATUS son solo lectura.
+  - SLEEP detiene el fetch; WDT no ejecuta la instruccion ya leida.
+  - OPTION limpia el prescaler; RA4/T0CKI genera flancos para TMR0.
+  - EEIF se puede limpiar; RBIF se activa solo por RB4..RB7 de entrada.
+  - Carga Intel HEX valida checksum y rechaza HEX de AVR.
+
+LIMITACIONES PIC16
+  - No emula pull-ups debiles de PORTB ni latencia real de interrupciones.
+  - EEPROM se escribe al instante; no simula tiempo de programacion.
+  - Modelo de ciclos aproximado; no es un ciclo-exacto del silicio.
+====================================================================
+
+====================================================================
+  ARDUINO UNO R3 EMULADOR (r3v1.cpp / r3v1.exe, ATmega328P)
+====================================================================
+
+COMPILAR Y PROBAR
+  build_r3.bat      -> compila r3v1.exe y copia SDL3.dll
+  test_r3.bat       -> pruebas headless del nucleo AVR (sin abrir ventana)
+  todo.bat          -> compila y prueba ESP32 + PIC16 + Arduino R3 y verifica ISA
+  CMake (opcional): objetivos r3v1 y test_r3 (prueba arduino_r3_regression)
+
+USO
+  Doble clic en r3v1.exe y pulsa [CARGAR .HEX], o arrastra el HEX al
+  ejecutable / pasalo por linea de comandos:  r3v1.exe Blink.ino.hex
+  HEX incluido que SI funciona: Blink.ino.hex (AVR, parpadeo del LED L con
+  delay(1000)). ESPACE inicia la ejecucion automaticamente al cargar.
+  led.hex, leds.hex y ports.hex son HEX de PIC: NO los cargues aqui
+  (pic16.exe los rechaza si son AVR y r3v1.exe no los entenderia).
+
+TECLAS R3
+  ESPACIO  Run/Pause     S   Step (solo en pausa)
+  R        Reset (conserva el HEX y mantiene Run/Pausa)
+  T / Y    Conmuta entrada externa en D2 / D3
+  M        Inyecta "OK\n" por el puerto serial (RX)
+  A / Z    Sube / baja el valor de ADC del canal activo (A0..A5)
+  Q / W    Baja / sube Fclk (MHz)
+  ARRIBA/ABAJO  Velocidad de simulacion x1..x16 (mas rapido = mas ciclos/frame)
+
+CORRECCIONES/MEJORAS VERIFICADAS EN EL NUCLEO AVR
+  - Vectores de interrupcion en direcciones de PALABRA: TIMER0_OVF=0x0020
+    (antes 0x0010 -> saltaba a __bad_interrupt y reiniciaba en bucle).
+  - SEI/CLI y toda la familia SEx/CLx decodificadas (antes I nunca se activaba).
+  - ADIW/SBIW implementados (usados por millis()/micros()/delay()).
+  - SREG se apila al entrar a ISR y RETI lo restaura (I, C, Z, N, V...).
+  - TIFR0/TIFR1/TIFR2/EIFR/PCIFR: escribir 1 limpia el flag (write-1-to-clear).
+  - SBRC/SBRS, ASR/LSR/ROR/SWAP, MUL, IJMP/ICALL anadidos.
+  - EEPROM 1 KB (EECR/EEDR/EEAR, EERE/EEPE/EEMPE), preservada en reset.
+  - Timer0/1/2: prescalers, normal/CTC/Fast PWM/Phase Correct, OCRxA/B,
+    COMnA/B, pines OC (D6/D5/D9/D10/D11/D3) y vectores COMPA/COMPB/OVF/CAPT.
+  - UART: temporizacion por UBRR0/U2X0 (10 bits por byte), FIFO RX, UDRE/TXC/RXC,
+    vectores USART_RX/UDRE/TX.
+  - CPC/SBC/SBCI: Z = Z anterior AND (resultado==0).
+  - Carga Intel HEX valida checksum y rechaza archivos sin datos de programa.
+  - Blink.ino.hex: delay(1000) tarda ~16.004.275 ciclos a 16 MHz (~1 s).
+
+LIMITACIONES R3
+  - ADC basico e instantaneo; sin autotrigger completo ni ruido analogico.
+  - WDT/SPI/TWI reales no estan modelados; EEPROM/serial se simplifican.
+  - No es ciclo-exacto; la temporizacion UART usa UBRR0 pero no modela
+    framing, paridad ni doble buffer completo.
+====================================================================
+
+====================================================================
+  ESP32-WROOM-32 EMULADOR (esp32w.cpp / esp32w.exe)
+====================================================================
+NUEVO: Xtensa LX6 instruction a instruction, modulo de 38 pines,
+GPIO0..39 con mapa fisico del WROOM-32, UART, ADC, touch y PWM.
+
+COMPILAR Y PROBAR
+  build_esp32w.bat          -> compila esp32w.exe y copia SDL3.dll
+  build_firmware_esp32w.bat -> reensambla blink_gpio2.S con el toolchain
+                              Xtensa instalado por Arduino IDE
+  build_arduino_wroom.bat   -> compila un sketch Arduino equivalente
+                              (arduino-cli) y deja blink_wroom_arduino.elf/.bin
+  Blink_copy.ino.elf/.bin   -> firmware Arduino real incluido para WROOM-32
+  test_esp32w.bat           -> pruebas headless del nucleo (sin SDL)
+  make_blink_esp32w.py      -> firmware alternativo sin toolchain
+  todo.bat                  -> compila/proba los cuatro emuladores
+
+USO
+  esp32w.exe
+  - NO usa argumentos: al abrir muestra un selector con los .elf/.bin que hay
+    en la carpeta del ejecutable. Elige uno de la lista o pulsa EXAMINAR OTRA
+    CARPETA para buscarlo en otro sitio. No se carga nada automaticamente.
+  - .elf con setup()/loop() (mangados permitidos): instala un trampolin en
+    RTC RAM y ejecuta setup() una vez, luego loop() en bucle.
+  - .elf sin setup/loop: entra por app_main o e_entry.
+  - .bin: carga plano en 0x400D0000. La entrada se detecta automaticamente:
+          blink_gpio2.bin usa 0x400D0008 y blink_gpio2_py.bin 0x400D0004.
+  - .bin de Arduino/ESP-IDF (Blink_copy.ino.bin, blink_wroom_arduino.bin):
+        tiene cabecera ESP-IDF y no simbolos. Si existe el .elf hermano, se
+        carga ese y se ejecuta setup()/loop() con el trampolin RTC. Si no
+        existe, se avisa en la GUI.
+  - La GUI muestra "MODO: ARDUINO SETUP/LOOP" cuando usa el trampolin y
+        "CARGA:" con el tipo de imagen y la entrada real.
+  - Si "CICLOS" se queda en 1, el ejecutable es anterior a esta correccion:
+    ejecuta build_esp32w.bat o copia esp32w.exe desde EMULADOR_PARA_OTRA_PC.
+  - La GUI tiene 38 pads: GND/3V3/EN/GPIO/NC. Clic en HIGH/LOW cambia el
+    nivel; clic en DIR:I/O cambia el enable.
+  - El boton ELEGIR FIRMWARE reabre el selector; ESC lo cierra sin cambiar
+    el firmware que ya estuviera cargado.
+  - GPIO34..39 son SOLO ENTRADA en el ESP32 real: no tienen salida y nunca
+    copian el nivel de GPIO2 (fallo corregido del modelo anterior).
+  - La ventana es redimensionable y todo el dibujo se escala a 1280x760
+    logicos con bandas negras, asi no se sale de los margenes ni con DPI alto.
+
+TECLAS
+  SPC   Run/Pause           S     Step (una instruccion Xtensa)
+  R     Reset (recarga el archivo; deja runningSim=true)
+  T     Velocidad x0.25 / x0.5 / x1 / x2 / x4
+  B     Breakpoint en el PC actual
+  [  ]  Mover PC segun ancho real de instruccion (2 o 3 bytes)
+  Wi-Fi/BLE: NO hay teclas. Se encienden solo si el firmware las usa.
+
+PERIFERICOS / HOOKS
+  0x3FF44004/08/0C  GPIO_OUT / W1TS / W1TC
+  0x3FF44020/24/28  GPIO_ENABLE / W1TS / W1TC
+  0x3FF4403C        GPIO_IN (lectura)
+  0x3FF40024        UART0 TX FIFO -> panel UART
+  Hooks por simbolo: digitalWrite/digitalRead/pinMode, delay/delayMicroseconds,
+  millis/micros, analogRead, analogWrite/ledcWrite, touchRead, Serial.write,
+  WiFi.begin, BLEDevice::init. ADC/touch/PWM usan valores simulados.
+
+FIRMWARE DE PRUEBA
+  - Blink_copy.ino.elf + Blink_copy.ino.bin: firmware Arduino real para el
+    ESP-WROOM-32. Se ejecuta instruction a instruction:
+    setup() -> pinMode(2, OUTPUT), loop() -> digitalWrite + delay(1000).
+    El .bin lleva cabecera ESP-IDF y se apoya en su .elf hermano.
+  - blink_gpio2.S ensambla un Blink real de GPIO2 con L32R/MOVI/S32I/
+    ADDI.N/BNEZ/J. Escribe 0x3FF44004 y tarda ~1.0003 s por nivel a 1 MHz.
+  - blink_wroom_arduino.ino es el mismo blink compilado con Arduino IDE
+    (FQBN esp32:esp32:esp32); queda como ejemplo reproducible.
+  test_esp32w.exe verifica: carga ELF/BIN, deteccion automatica de entrada
+  en blink_gpio2.bin, redireccion del BIN de Arduino a su ELF, Blink_copy
+  con semiperiodo ~1 s, reset+recarga, MMIO GPIO/UART, hooks ADC/touch/PWM
+  y deteccion Wi-Fi/BLE por simbolos/contenido del firmware.
+
+LIMITACIONES ESP32-WROOM-32
+  - Decodificador LX6 de proposito general, no ISA completa: soporta cargas/
+    guardados, ALU, saltos, CALL/CALLX/RET/RETW/ENTRY, densidad 16 bits y
+    registros especiales basicos. No modela FPU/MAC16 completa ni MMU/TLB.
+  - Ventanas de registros circulares (64 AR) sin excepciones de
+    overflow/underflow completas: cadenas de llamadas muy profundas pueden
+    sobreescribir ventanas antiguas.
+  - No se ejecuta el bootloader/bootROM de ESP-IDF. Para sketches Arduino se
+    usa un trampolin RTC que llama directamente a setup()/loop() y a las
+    funciones de biblioteca por hooks; no se ejecuta FreeRTOS ni app_main.
+  - Wi-Fi/BLE solo se detectan/activan por simbolos del firmware; no hay
+    radio, stack Bluetooth ni Wi-Fi reales. El core del ESP32 contiene
+    cadenas/simbolos internos de radio que NO cuentan como uso del sketch.
+  - No hay interrupciones/timers AT hardware completos; UART sin framing;
+    ADC/touch/PWM son modelos funcionales, no ciclo-exactos.
+====================================================================

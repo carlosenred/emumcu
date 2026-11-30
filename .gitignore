@@ -1,0 +1,21 @@
+# Artefactos de compilacion de las pruebas (se regeneran con los .bat)
+test_sim.exe
+test_esp32w.exe
+test_pic16.exe
+test_r3.exe
+
+# Carpeta portable duplicada (se genera con preparar_otra_pc.bat)
+EMULADOR_PARA_OTRA_PC/
+
+# Builds temporales de Arduino
+build_blink_wroom_arduino/
+blink_wroom_arduino/
+
+# Logs y configuracion local
+gcc.txt
+gcc0.txt
+.vscode/
+
+# Sistema
+Thumbs.db
+desktop.ini
