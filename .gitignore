@@ -16,3 +16,6 @@ build_blink_wroom_arduino/
 # Sistema
 Thumbs.db
 desktop.ini
+
+# ZIP portable de la release (se adjunta en GitHub, no se versiona)
+emumcu-v1.0.0-win64.zip

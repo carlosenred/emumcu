@@ -1,11 +1,22 @@
 # emumcu
 
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-3da639.svg)](LICENSE)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4.svg)](#)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)](#)
+[![SDL3](https://img.shields.io/badge/SDL3-3.4-1e88e5.svg)](#)
+
+![Vista previa de emumcu](docs/vista-previa.png)
+
 Emuladores de microcontroladores para **Windows x64**, escritos en C++17 con SDL3.
 No requieren hardware: cargan el firmware real (`.elf` / `.bin` / `.hex`) y muestran
 los pines, la UART, los perifericos y la ejecucion instruccion a instruccion.
 
 Cada emulador vive en su propia carpeta y es autocontenido: el `.exe`, `SDL3.dll`,
 las fuentes y el firmware de ejemplo estan juntos.
+
+> Si te sirve o te resulta interesante, deja una estrella y cuentame que firmware
+> probaste. Para compartirlo, en [`docs/DIFUSION.md`](docs/DIFUSION.md) hay
+> textos listos para publicar.
 
 ## Emuladores incluidos
 
@@ -160,6 +171,11 @@ arduino-uno-r3/              Arduino UNO R3 (AVR ATmega328P)
   test_r3.bat + .cpp         pruebas headless
 
 extras/                      material auxiliar (no se compila)
+
+docs/                        material de difusion
+  DIFUSION.md                guia y textos para publicar
+  vista-previa.png           tarjeta 1280x640 para redes
+  generar_vista_previa.py    regenera la tarjeta con Pillow
 ```
 
 ## Notas y limitaciones
@@ -169,6 +185,12 @@ extras/                      material auxiliar (no se compila)
 - El objetivo es didactico: ejecutar firmware real, inspeccionar GPIO y depurar
   instruccion a instruccion.
 - Cada carpeta incluye `SDL3.dll` para que el ejecutable funcione sin instalar nada.
+
+## Difusion
+
+En [`docs/DIFUSION.md`](docs/DIFUSION.md) hay una guia con textos listos para
+Reddit, Hacker News, X/Twitter, LinkedIn y foros, ademas de la lista de temas
+(topics) recomendada y el checklist de la release.
 
 ## Licencia
 
