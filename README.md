@@ -7,6 +7,15 @@
 
 ![Vista previa de emumcu](docs/vista-previa.png)
 
+## Descargar
+
+[![Ultima version](https://img.shields.io/github/v/release/carlosenred/emumcu?label=descargar)](https://github.com/carlosenred/emumcu/releases/latest)
+[![Descargas](https://img.shields.io/github/downloads/carlosenred/emumcu/total)](https://github.com/carlosenred/emumcu/releases)
+
+**[Ultima version para Windows x64](https://github.com/carlosenred/emumcu/releases/latest)**:
+ZIP con los cuatro emuladores, `SDL3.dll` y el firmware de ejemplo. Se descomprime
+y se ejecuta, sin instalar nada.
+
 Emuladores de microcontroladores para **Windows x64**, escritos en C++17 con SDL3.
 No requieren hardware: cargan el firmware real (`.elf` / `.bin` / `.hex`) y muestran
 los pines, la UART, los perifericos y la ejecucion instruccion a instruccion.
