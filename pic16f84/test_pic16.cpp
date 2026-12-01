@@ -17,8 +17,7 @@ static int fallos = 0;
 } while (0)
 
 static bool cargar(PIC16F84& pic, const char* nombre) {
-    std::string ruta = std::string("C:\\Users\\Carlos\\Desktop\\emumcu\\emucpp\\") + nombre;
-    if (!loadIntelHex(pic, ruta)) {
+    if (!loadIntelHex(pic, nombre)) {
         std::printf("  FALLO: no se pudo cargar %s\n", nombre);
         ++fallos;
         return false;
@@ -240,7 +239,7 @@ static void testSleep() {
 
 static void testRechazaAvr() {
     PIC16F84 pic;
-    std::string ruta = "C:\\Users\\Carlos\\Desktop\\emumcu\\emucpp\\Blink.ino.hex";
+    std::string ruta = "../arduino-uno-r3/Blink.ino.hex";
     bool aceptado = loadIntelHex(pic, ruta);
     CHECK(!aceptado, "Blink.ino.hex es AVR y debe rechazarse");
     CHECK(pic.lastLoadError.find("NO PIC16F84") != std::string::npos,

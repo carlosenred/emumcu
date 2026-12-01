@@ -17,7 +17,7 @@ static int fallos = 0;
     }                                                                      \
 } while (0)
 
-static const char* RUTA_BLINK = "C:\\Users\\Carlos\\Desktop\\emumcu\\emucpp\\Blink.ino.hex";
+static const char* RUTA_BLINK = "Blink.ino.hex";
 
 static void stepN(ATmega328P& m, int n) {
     for (int i = 0; i < n; ++i) m.step();

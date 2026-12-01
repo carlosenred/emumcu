@@ -2,14 +2,32 @@
  EMULADORES: ESP32-C3 / ESP32-WROOM-32 / PIC16F84 / ARDUINO UNO R3
 ====================================================================
 
-COMPILAR Y VERIFICAR (un clic)
+CARPETAS (una por emulador, autocontenida: .exe + SDL3.dll + fuentes + firmware)
+  esp32-c3\        esp32.exe    ESP32-C3 (RISC-V RV32IMC)
+                   build.bat, test.bat, esp32.cpp, sim.h, led.ino.elf/.bin
+  esp32-wroom-32\  esp32w.exe   ESP32-WROOM-32 (Xtensa LX6, 38 pines)
+                   build_esp32w.bat, test_esp32w.bat, esp32w.cpp, esp32w_core.h,
+                   Blink_copy.ino.elf/.bin, blink_gpio2.*, blink_wroom_arduino.*
+  pic16f84\        pic16.exe    PIC16F84A (14 bits)
+                   build_pic16.bat, test_pic16.bat, pic16.cpp, led/leds/ports.hex
+  arduino-uno-r3\  r3v1.exe     Arduino UNO R3 (AVR ATmega328P)
+                   build_r3.bat, test_r3.bat, r3v1.cpp, Blink.ino.hex
+  extras\                       material auxiliar (no se compila)
+
+COMPILAR Y VERIFICAR (desde la raiz)
   todo.bat       -> compila esp32.exe, esp32w.exe, pic16.exe y r3v1.exe,
                     ejecuta los 4 tests y verifica ISA RV32C
-  build.bat      -> solo compila esp32.exe (C3) y copia SDL3.dll
-  build_esp32w.bat -> solo compila esp32w.exe (WROOM-32 / Xtensa LX6)
-  test.bat       -> pruebas C3 (ELF, BIN+ELF, BIN suelto, ELF renombrado, perifericos)
-  test_esp32w.bat -> pruebas headless del nucleo Xtensa LX6
   verify_isa.bat -> comprueba los inmediatos RV32C contra Capstone (pip install capstone)
+
+COMPILAR UN SOLO EMULADOR (desde su carpeta o desde la raiz)
+  esp32-c3\build.bat             -> esp32.exe (C3) y SDL3.dll
+  esp32-wroom-32\build_esp32w.bat -> esp32w.exe (WROOM-32 / Xtensa LX6)
+  pic16f84\build_pic16.bat       -> pic16.exe
+  arduino-uno-r3\build_r3.bat    -> r3v1.exe
+  esp32-c3\test.bat              -> pruebas C3 (ELF, BIN+ELF, BIN suelto, ELF renombrado, perifericos)
+  esp32-wroom-32\test_esp32w.bat -> pruebas headless del nucleo Xtensa LX6
+  pic16f84\test_pic16.bat        -> pruebas headless del PIC16F84
+  arduino-uno-r3\test_r3.bat     -> pruebas headless del AVR
 
 CMake (opcional, si tienes CMake instalado):
   cmake -S . -B build -DSDL3_ROOT="C:/SDL3-devel-3.4.20-mingw/SDL3-3.4.20/x86_64-w64-mingw32"
@@ -17,10 +35,10 @@ CMake (opcional, si tienes CMake instalado):
   ctest --test-dir build
 
 USO RAPIDO
-  ESP32-C3      -> esp32.exe   (GPIO8; .bin/.elf RV32IMC)
-  ESP-WROOM-32  -> esp32w.exe  (selector de .elf/.bin; Blink_copy incluido; GPIO2; Xtensa LX6)
-  PIC16F84      -> pic16.exe   (.HEX PIC16: led.hex, leds.hex, ports.hex)
-  Arduino R3    -> r3v1.exe    (.HEX AVR: Blink.ino.hex)
+  ESP32-C3      -> esp32-c3\esp32.exe        (GPIO8; .bin/.elf RV32IMC)
+  ESP-WROOM-32  -> esp32-wroom-32\esp32w.exe (selector de .elf/.bin; Blink_copy incluido; GPIO2; Xtensa LX6)
+  PIC16F84      -> pic16f84\pic16.exe        (.HEX PIC16: led.hex, leds.hex, ports.hex)
+  Arduino R3    -> arduino-uno-r3\r3v1.exe   (.HEX AVR: Blink.ino.hex)
   No mezclar HEX: los HEX de PIC NO sirven para R3 y viceversa.
 
 ESP32-C3: doble clic en esp32.exe y pulsar "CARGAR .BIN/.ELF".
@@ -57,21 +75,21 @@ LIMITACIONES
   - Los hooks de delay/millis se basan en cyclesPerMs (240 por defecto).
 
 ARCHIVOS DEL NUCLEO
-  sim.h         -> ESP32C3Sim completo, sin SDL (tests compilan sin ventana)
-  esp32.cpp     -> GUI SDL3 (usa sim.h)
-  test_sim.cpp  -> pruebas headless C3
-  esp32w_core.h -> ESP32WSim / Xtensa LX6, sin SDL
-  esp32w.cpp    -> GUI SDL3 de 38 pines (usa esp32w_core.h)
-  test_esp32w.cpp -> pruebas headless WROOM-32
+  esp32-c3\sim.h         -> ESP32C3Sim completo, sin SDL (tests sin ventana)
+  esp32-c3\esp32.cpp     -> GUI SDL3 (usa sim.h)
+  esp32-c3\test_sim.cpp  -> pruebas headless C3
+  esp32-wroom-32\esp32w_core.h -> ESP32WSim / Xtensa LX6, sin SDL
+  esp32-wroom-32\esp32w.cpp    -> GUI SDL3 de 38 pines (usa esp32w_core.h)
+  esp32-wroom-32\test_esp32w.cpp -> pruebas headless WROOM-32
 
 ===================================================================
   PIC16F84A EMULADOR (pic16.cpp / pic16.exe)
 ===================================================================
 
 COMPILAR Y PROBAR
-  build_pic16.bat   -> compila pic16.exe y copia SDL3.dll
-  test_pic16.bat    -> pruebas headless del nucleo PIC16F84
-  todo.bat          -> compila y prueba ESP32 + PIC16 + Arduino R3 y verifica ISA
+  pic16f84\build_pic16.bat   -> compila pic16.exe y copia SDL3.dll
+  pic16f84\test_pic16.bat    -> pruebas headless del nucleo PIC16F84
+  todo.bat                   -> compila y prueba ESP32 + PIC16 + Arduino R3 y verifica ISA
 
 USO
   Doble clic en pic16.exe, pulsa [O] o arrastra un .HEX de PIC16F84A.
@@ -109,9 +127,9 @@ LIMITACIONES PIC16
 ====================================================================
 
 COMPILAR Y PROBAR
-  build_r3.bat      -> compila r3v1.exe y copia SDL3.dll
-  test_r3.bat       -> pruebas headless del nucleo AVR (sin abrir ventana)
-  todo.bat          -> compila y prueba ESP32 + PIC16 + Arduino R3 y verifica ISA
+  arduino-uno-r3\build_r3.bat      -> compila r3v1.exe y copia SDL3.dll
+  arduino-uno-r3\test_r3.bat       -> pruebas headless del nucleo AVR (sin abrir ventana)
+  todo.bat                         -> compila y prueba ESP32 + PIC16 + Arduino R3 y verifica ISA
   CMake (opcional): objetivos r3v1 y test_r3 (prueba arduino_r3_regression)
 
 USO
@@ -161,7 +179,7 @@ LIMITACIONES R3
 NUEVO: Xtensa LX6 instruction a instruction, modulo de 38 pines,
 GPIO0..39 con mapa fisico del WROOM-32, UART, ADC, touch y PWM.
 
-COMPILAR Y PROBAR
+COMPILAR Y PROBAR (carpeta esp32-wroom-32)
   build_esp32w.bat          -> compila esp32w.exe y copia SDL3.dll
   build_firmware_esp32w.bat -> reensambla blink_gpio2.S con el toolchain
                               Xtensa instalado por Arduino IDE

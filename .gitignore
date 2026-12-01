@@ -7,13 +7,10 @@ test_r3.exe
 # Carpeta portable duplicada (se genera con preparar_otra_pc.bat)
 EMULADOR_PARA_OTRA_PC/
 
-# Builds temporales de Arduino
+# Builds temporales de Arduino (el sketch .ino si se versiona)
 build_blink_wroom_arduino/
-blink_wroom_arduino/
 
-# Logs y configuracion local
-gcc.txt
-gcc0.txt
+# Configuracion local del editor
 .vscode/
 
 # Sistema

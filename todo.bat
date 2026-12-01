@@ -7,35 +7,35 @@ echo   TODO EN UNO: ESP32-C3 + ESP32-WROOM-32 + PIC16 + ARDUINO R3 + pruebas + I
 echo ############################################################
 echo.
 
-call "%~dp0build.bat" noPause
+call "%~dp0esp32-c3\build.bat" noPause
 if errorlevel 1 goto :fail
 
 echo.
-call "%~dp0build_pic16.bat" noPause
+call "%~dp0pic16f84\build_pic16.bat" noPause
 if errorlevel 1 goto :fail
 
 echo.
-call "%~dp0build_r3.bat" noPause
+call "%~dp0arduino-uno-r3\build_r3.bat" noPause
 if errorlevel 1 goto :fail
 
 echo.
-call "%~dp0build_esp32w.bat" noPause
+call "%~dp0esp32-wroom-32\build_esp32w.bat" noPause
 if errorlevel 1 goto :fail
 
 echo.
-call "%~dp0test.bat" noPause
+call "%~dp0esp32-c3\test.bat" noPause
 if errorlevel 1 goto :fail
 
 echo.
-call "%~dp0test_pic16.bat" noPause
+call "%~dp0pic16f84\test_pic16.bat" noPause
 if errorlevel 1 goto :fail
 
 echo.
-call "%~dp0test_r3.bat" noPause
+call "%~dp0arduino-uno-r3\test_r3.bat" noPause
 if errorlevel 1 goto :fail
 
 echo.
-call "%~dp0test_esp32w.bat" noPause
+call "%~dp0esp32-wroom-32\test_esp32w.bat" noPause
 if errorlevel 1 goto :fail
 
 echo.
